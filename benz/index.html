@@ -27,6 +27,27 @@ button[hidden],input[hidden],#thumbs[hidden]{display:none!important}.split-build
 #lightbox[open]{display:flex;align-items:center;justify-content:center}#lightbox .stage{width:100%}
 @media(orientation:portrait){#lightbox #viewport{height:auto;aspect-ratio:16/10}#lightbox #viewport.zoomed{aspect-ratio:1/1}#lightbox .studioTitle{padding-bottom:18px}#lightbox .vTools{padding-top:8px}#lightbox #tip{font-size:13px}}
 @media(max-width:700px){.hero .btn{font-size:13px;padding:11px 10px}.hero p{font-size:15px}.studioTitle .en{font-size:25px}.stage .vTools{gap:6px}.stage .vTools button{font-size:14px}#thumbs button{padding:1px}.vTabs button{font-size:14px}#thumbs{scrollbar-width:thin}}
+
+main h2:not(.en), main h3:not(.en),main h1:not(.en){font-family:CorpoA,CorpoS,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;letter-spacing:-.023em;line-height:1.24;word-break:keep-all}
+main h3:not(.en){font-family:CorpoS,sans-serif;font-weight:600}
+body :is(nav,select,input,textarea,option,button,.btn,table,label,small,.ey,.accent,.vTabs,.vTools,#tip){font-family:CorpoS,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body :is(.en,.studioTitle .en){font-family:CorpoACon,CorpoA,CorpoS,sans-serif}
+main :is(.panel p,.sub){font-family:CorpoLight,CorpoS,sans-serif}
+#orbit{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;pointer-events:none}
+#thumbs{scrollbar-width:thin;overscroll-behavior-x:contain;scrollbar-color:var(--line) transparent;min-width:0}
+#thumbs button{border-radius:4px;overflow:hidden;transition:border-color .18s;color:var(--mut)}
+#thumbs button[aria-pressed=true]{color:var(--fg)}
+#thumbs span{display:block;font-size:12px;line-height:1.7;letter-spacing:-.02em}
+#thumbs.cabin img{width:106px;height:55px;border-radius:2px}
+#thumbs.cabin{gap:8px}
+#viewport.inside{background:#090a0c}
+#viewport.inside #caption{letter-spacing:0;font-size:14px}
+#lightbox .stage:has(.inside) #viewport{max-height:calc(100dvh - 298px)}
+#studio button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.cabinLink{display:block;position:relative}
+.cabinLink span{position:absolute;bottom:16px;left:16px;padding:10px 18px;border:1px solid #fff9;background:#0009;color:white;backdrop-filter:blur(6px);font:16px CorpoS,sans-serif}
+@media(max-width:700px){#thumbs.cabin img{width:86px;height:46px}#thumbs.cabin{gap:4px}#viewport.inside #caption{font-size:12px}.vTools input{min-width:0}.studioTitle .en{line-height:1.15}}
+@media(max-height:530px) and (orientation:landscape){#lightbox .stage:has(.inside) #viewport{max-height:none}#lightbox #thumbs span{display:none}#lightbox #thumbs.cabin img{height:34px;width:60px}}
 </style>
 <body><header><a class="brand" href="#home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="4"/><path fill="currentColor" d="M50 3L56 46 91 74 50 57 9 74 44 46Z"/></svg>Mercedes-Benz</a><nav></nav><button class="mode" onclick="theme(!document.body.classList.contains('dark'))"></button></header>
 <main></main><footer><div class="row between"><strong>메르세데스-벤츠 금정전시장　 박호민 이사</strong><a href="#crm">영업 CRM · 데모 ↗</a></div><p>부산광역시 금정구 중앙대로 1912　 <a href="tel:01065883514">010-6588-3514</a></p>비공식 시연용 · 차량 이미지 및 사양은 국내 판매 모델과 다를 수 있습니다. 가격·옵션·금융 조건은 상담 시뮬레이션용이며 실제 견적은 전시장에서 확인해 주세요.<br><a href="https://www.mercedes-benz.co.kr/">Mercedes-Benz Korea ↗</a>　<a href="https://www.mbusa.com/en/all-vehicles">Mercedes-Benz USA ↗</a>　<a href="https://auto.danawa.com/auto/?Work=brand&Brand=349">다나와 자동차 ↗</a>　<a href="https://kim-benz.github.io/main/pdf/price_list.pdf">국내 가격표 ↗</a><br>2026.12.10 가격표의 2026·2027년형 기준 · 실제 주문 가능 여부 및 재고는 별도 확인이 필요합니다.</footer>
@@ -78,7 +99,7 @@ return cards.length?`<div class="family"><div class="grid" id="family-${index}">
 return `<div class="row between"><b>${total}개 모델</b><small>MY26 · MY27　/　개별소비세 5% 기준</small></div>`+(html||'<p>조건에 맞는 모델이 없습니다. <button class="link" onclick="filterBy(0)">전체 보기</button></p>')}
 function refresh(){expanded.clear();$('#matches').innerHTML=found()}
 function filterBy(i){expanded.clear();filter=categories[i];query='';bodyFilter='전체';$('#models').innerHTML=catalog()}
-function home(){main.innerHTML=`<div class="hero"><div>${ey('Busan　 /　 Geumjeong Showroom')}<h1 class="en">The S-Class</h1><p>메르세데스-벤츠 금정전시장　|　박호민 이사</p><div class="row">${btn('나에게 맞는 차량 찾기　→','find')}${btn('S-Class 360° 보기','build/1/12','')}</div></div><img src="${pics.main}" alt="S-Class"></div><section id="models">${catalog()}</section><section class="split"><img class="picture" src="${pics.cabin}" alt="S-Class 실내"><div>${ey('Approach Book　 /　 01')}<h2>운전석과 뒷좌석에서<br>살펴보는 대형 세단</h2><p>S-Class · BMW 7시리즈 · Audi A8 · Genesis G90</p>${btn('네 모델 제원 비교하기　→','book')}</div></section>${advisor()}`}
+function home(){main.innerHTML=`<div class="hero"><div>${ey('Busan　 /　 Geumjeong Showroom')}<h1 class="en">The S-Class</h1><p>메르세데스-벤츠 금정전시장　|　박호민 이사</p><div class="row">${btn('나에게 맞는 차량 찾기　→','find')}${btn('S-Class 360° 보기','build/1/12','')}</div></div><img src="${pics.main}" alt="S-Class"></div><section id="models">${catalog()}</section><section class="split"><a class="cabinLink" href="#build/1/12/interior"><img class="picture" src="${pics.cabin}" alt="S-Class 실내"><span>S-Class 실내 둘러보기　→</span></a><div>${ey('Approach Book　 /　 01')}<h2>운전석과 뒷좌석에서<br>살펴보는 대형 세단</h2><p>S-Class · BMW 7시리즈 · Audi A8 · Genesis G90</p>${btn('네 모델 제원 비교하기　→','book')}</div></section>${advisor()}`}
 const questions=[['차량 구매 예산은 얼마인가요?','차량 가격 기준으로 선택해 주세요. 세금과 보험료는 제외됩니다.',[]],['원하는 차체나 라인업을 선택하세요.','선택한 분류와 예산 안에서 추천합니다.',types],['가장 많이 이용할 상황은요?','주로 누구와 어디로 이동하는지 떠올려 보세요.',['일상','가족','장거리','의전','레저','운전']],['어떤 구성을 원하시나요?','예산 안에서 트림을 고르는 기준입니다.',['실속','균형','상위 트림']]]
 function quiz(){if(step===4)return results();let [q,sub,a]=questions[step];main.innerHTML=`<section class="small">${ey('Find your Mercedes　 /　 0'+(step+1)+' of 04')}<div class="bar" style="width:${(step+1)*25}%"></div><h2>${q}</h2><p class="muted">${sub}</p>${step?a.map((v,i)=>`<button class="choice ${v===answers[step]?'on':''}" onclick="answers[step]=questions[step][2][${i}];quiz()">${v}　<small>${step===2?['출퇴근과 시내 주행','아이와 함께하는 이동','고속도로 위주의 이동','뒷좌석 위주의 업무 이동','캠핑과 짐이 많은 여행','주행 자체를 즐기는 여행'][i]:step===3?['가장 낮은 가격','예산의 90%에 가까운 트림','한도 내 최고가 트림'][i]:''}</small></button>`).join(''):`<div class="panel"><h2 id="amount">${money(answers[0])}</h2><input style="width:100%" aria-label="예산" type="range" min="4800" max="50000" step="100" value="${answers[0]}" oninput="answers[0]=+this.value;$('#amount').textContent=money(+this.value)"><div class="row between"><small>4,800만 원</small><small>5억 원</small></div></div><div class="row">${[5000,7000,10000,15000,20000,30000,40000,50000].map(v=>`<button onclick="answers[0]=${v};quiz()">${money(v)}</button>`).join('')}</div>`}<hr><div class="row between">${step?'<button onclick="step--;quiz()">← 이전</button>':btn('홈','home','')}<button class="primary" onclick="step++;quiz()">${step===3?'추천 결과 보기':'다음 질문'}　→</button></div></section>`}
 function results(){let [b,t,u,p]=answers,list=cars.filter(c=>matches(c,t)&&c.t[0][1]<=b).map(c=>{let ts=c.t.filter(x=>x[1]<=b),k=p==='실속'?0:p==='상위 트림'?ts.length-1:ts.reduce((best,x,i)=>Math.abs(x[1]-b*.9)<Math.abs(ts[best][1]-b*.9)?i:best,0);return {c,k,score:(c.uses.includes(u)?10:0)+(c.uses.startsWith(u)?2:0)+(p==='실속'?-1:1)*ts[k][1]/b}}).sort((a,b)=>b.score-a.score);main.innerHTML=`<section>${ey('Your selection')}<h2>${list.length?'추천 모델과 트림':'예산 안에 해당 모델이 없습니다'}</h2><p>${money(b)} 이내 · ${t} · ${u} · ${p}</p>${!list.length||!list[0].c.uses.includes(u)?'<p>분류나 예산을 조정하면 용도에 더 가까운 차를 찾을 수 있습니다.</p>':''}<div class="grid">${list.slice(0,3).map(({c,k},i)=>card(c,k,(i+1)+'순위 · '+c.line+'<br>잔여 예산 '+money(b-c.t[k][1]))).join('')}</div><button onclick="step=0;quiz()">조건 다시 선택</button></section>`}
@@ -91,14 +112,108 @@ window.mbVisual={};
 const visualList=[["e350w4", true], ["s500v4", true], ["glc300w4", true], ["c300w", true], ["gle450w4", true], ["cle300c4", true], ["aH", false], ["aS", false], ["cla220c", true], ["cla250c4", true], ["cle300a4", true], ["gla250w", true], ["glb250w", true], ["glc300c4", true], ["gle450c4", true], ["gls450w4", true], ["g550w4", true], ["v", false], ["cla250e", true], ["glbev", false], ["glc400e4", true], ["eqa", false], ["eqb300w4", true], ["eqe", false], ["eqe320x", true], ["eqs450v", true], ["eqs400x4", true], ["g580w4e", true], ["a35", false], ["a45", false], ["cla45", false], ["cle53c4", true], ["cle53a4", true], ["e53ew4", true], ["s63", false], ["glb35w4", true], ["glc53w4", true], ["glc53c4", true], ["gle53ew4", true], ["gle53ec4", true], ["gls63w4", true], ["g63w4", true], ["amggt55", true], ["gt4", false], ["sl43r", true], ["s580z4", true], ["gls680z4", true], ["meqs", false], ["sl680z4", true]],loadingMedia={}
 let spinTimer=null,activeCar=-1,mode=0,frame=0,zoom=1,warm=[]
 const visual=()=>visualList[car],gallery=()=>window.mbVisual[visual()[0]],rotates=()=>visual()[1]===true&&mode===0
-function stopSpin(){clearInterval(spinTimer);spinTimer=null;const play=$('#autoSpin');if(play){play.textContent='▷ 자동 회전';play.setAttribute('aria-pressed','false')}}
-function resetView(){stopSpin();mode=0;frame=visual()[1]?(car===1?4:2):0;zoom=1;activeCar=car;warm=[]}
+let raf=0,motion=0,velocity=0,goal=0,turn=0,stamp=0,dragging=false,spinImages=null
+const modulo=(n,m)=>((n%m)+m)%m
+function stopSpin(){
+ cancelAnimationFrame(raf);raf=0;spinTimer=null;motion=0;velocity=0;dragging=false;stamp=0
+ const btn=$('#autoSpin')
+ if(btn){btn.textContent='▷ 자동 회전';btn.setAttribute('aria-pressed','false')}
+ const cv=$('#orbit')
+ if(cv&&!cv.hidden&&rotates()&&gallery()&&spinImages===gallery()[0]){
+  frame=modulo(Math.round(turn),gallery()[0].length)
+  $('#viewImg').src=gallery()[0][frame];cv.hidden=true;$('#viewImg').style.visibility='visible'
+  $('#angle').value=frame;$('#caption').textContent=String(Math.round(360*frame/gallery()[0].length)).padStart(3,'0')+'°'
+ }
+}
+function prepareSpin(){
+ const frames=gallery()[0]
+ if(spinImages===frames)return
+ spinImages=frames
+ warm=frames.map((src)=>{const img=new Image();img.decoding='async';img.src=src;return img})
+ const ready=warm
+ ;(async()=>{for(let i=0;i<ready.length&&ready===warm;i+=3)await Promise.all(ready.slice(i,i+3).map(img=>img.decode().catch(()=>{})))})()
+}
+function paintTurn(){
+ const cv=$('#orbit'),n=warm.length
+ if(!cv||!n)return
+ const pos=modulo(turn,n),idx=Math.floor(pos),left=warm[idx],right=warm[(idx+1)%n],mix=pos-idx
+ if(!left?.naturalWidth||!right?.naturalWidth)return
+ if(cv.width!==left.naturalWidth){cv.width=left.naturalWidth;cv.height=left.naturalHeight}
+ const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height)
+ ctx.globalAlpha=1;ctx.drawImage(left,0,0,cv.width,cv.height)
+ if(mix>.001){const blend=Math.max(0,Math.min(1,(mix-.24)/.52));ctx.globalAlpha=blend*blend*(3-2*blend);ctx.drawImage(right,0,0,cv.width,cv.height);ctx.globalAlpha=1}
+ cv.hidden=false;$('#viewImg').style.visibility='hidden'
+ frame=modulo(Math.round(turn),n);$('#angle').value=pos
+ const label=String(Math.round(360*pos/n)%360).padStart(3,'0')+'°'
+ if($('#caption').textContent!==label)$('#caption').textContent=label
+}
+function tick(t){
+ raf=0
+ if(!rotates()||!gallery()||!$('#studio')){stopSpin();return}
+ const dt=Math.max(1,Math.min(40,stamp?t-stamp:16));stamp=t
+ if(spinTimer)turn+=dt*warm.length/7500
+ else if(dragging)turn+=(goal-turn)*(1-Math.exp(-dt/30))
+ else if(Math.abs(velocity)>.00075){turn+=velocity*dt;velocity*=Math.exp(-dt/128);goal=Math.round(turn+velocity*90)}
+ else {turn+=(goal-turn)*(1-Math.exp(-dt/64));if(Math.abs(goal-turn)<.012){turn=goal;paintTurn();stopSpin();return}}
+ paintTurn()
+ if(!dragging||Math.abs(turn-goal)>.01)raf=requestAnimationFrame(tick);else stamp=0
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(tick)}
+function beginMotion(){
+ if(!rotates()||!gallery())return
+ stopSpin();zoom=1;draw();prepareSpin();turn=goal=frame;stamp=0
+}
+function autoSpin(){
+ if(spinTimer){stopSpin();return}
+ if(!rotates()||!gallery())return
+ beginMotion();spinTimer=true;$('#autoSpin').textContent='Ⅱ 일시 정지';$('#autoSpin').setAttribute('aria-pressed','true');schedule()
+}
+function orbitStep(n){
+ if(!rotates()||!gallery())return
+ if(spinTimer||!raf||dragging)beginMotion()
+ velocity=0;goal=Math.round(goal)+n;schedule()
+}
+function scrub(val){
+ if(!gallery()||!rotates())return
+ if(spinTimer||!raf)beginMotion()
+ const count=warm.length
+ goal=turn+modulo(val-turn+count/2,count)-count/2
+ goal=Math.round(goal);velocity=0;schedule()
+}
+
+const interiors={"1":[["/content/dam/mb-nafta/us/myco/my27/gla-class/suv/byo-options/2027-GLA-SUV-IH-1.jpg","시트 조절"],["/content/dam/mb-nafta/us/myco/my27/gla-class/suv/byo-options/2027-GLA-SUV-IH-2.jpg","송풍구와 스피커"],["/content/dam/mb-nafta/us/myco/my27/gla-class/suv/byo-options/2027-GLA-SUV-IH-3.jpg","앰비언트 라이트"],["/content/dam/mb-nafta/us/myco/my27/gla-class/suv/byo-options/2027-GLA-SUV-IH-4.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/gla-class/suv/byo-options/2027-GLA-SUV-IH-5.jpg","적재 공간"]],"3":[["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-BEV-IH-1.jpg","대시보드"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-BEV-IH-2.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-BEV-IH-3.jpg","디스플레이"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-BEV-IH-4.jpg","인테리어 트림"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-BEV-IH-5.jpg","송풍구"]],"4":[["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-IH-1.jpg","시트 조절"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-IH-2.jpg","스포츠 시트"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-IH-3.jpg","파노라마 루프"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-IH-4.jpg","실내 조명"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-suv/byo-options/2027-GLC-SUV-IH-5.jpg","중앙 디스플레이"]],"5":[["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-coupe/byo-options/2027-GLC-COUPE-IH-1.jpg","중앙 디스플레이"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-coupe/byo-options/2027-GLC-COUPE-IH-2.jpg","송풍구"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-coupe/byo-options/2027-GLC-COUPE-IH-3.jpg","파노라마 루프"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-coupe/byo-options/2027-GLC-COUPE-IH-4.jpg","시트 조절"],["/content/dam/mb-nafta/us/myco/my27/glc-class/glc-coupe/byo-options/2027-GLC-COUPE-IH-5.jpg","인포테인먼트"]],"7":[["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-suv/byo-options/2027-GLE-SUV-IH-1.jpg","콕핏"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-suv/byo-options/2027-GLE-SUV-IH-2.jpg","가죽 시트"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-suv/byo-options/2027-GLE-SUV-IH-3.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-suv/byo-options/2027-GLE-SUV-IH-4.jpg","실내 전경"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-suv/byo-options/2027-GLE-SUV-IH-5.jpg","뒷좌석"]],"8":[["/content/dam/mb-nafta/us/myco/my27/eqe-class/eqe-suv/byo-options/2027-EQE-SUV-IH-1.jpg","콕핏"],["/content/dam/mb-nafta/us/myco/my27/eqe-class/eqe-suv/byo-options/2027-EQE-SUV-IH-2.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/eqe-class/eqe-suv/byo-options/2027-EQE-SUV-IH-5.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/eqe-class/eqe-suv/byo-options/2027-EQE-SUV-IH-4.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/eqe-class/eqe-suv/byo-options/2027-EQE-SUV-IH-6.jpg","디스플레이"]],"9":[["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-coupe/byo-options/2027-GLE-COUPE-IH-1.jpg","실내 전경"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-coupe/byo-options/2027-GLE-COUPE-IH-2.jpg","도어 트림"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-coupe/byo-options/2027-GLE-COUPE-IH-3.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-coupe/byo-options/2027-GLE-COUPE-IH-4.jpg","디스플레이"],["/content/dam/mb-nafta/us/myco/my27/gle-class/gle-coupe/byo-options/2027-GLE-COUPE-IH-5.jpg","스피커"]],"10":[["/content/dam/mb-nafta/us/myco/my27/gls-class/gls-suv/byo-options/2027-GLS-SUV-IH-1.jpg","운전석 전경"],["/content/dam/mb-nafta/us/myco/my27/gls-class/gls-suv/byo-options/2027-GLS-SUV-IH-2.jpg","조수석 트림"],["/content/dam/mb-nafta/us/myco/my27/gls-class/gls-suv/byo-options/2027-GLS-SUV-IH-3.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/gls-class/gls-suv/byo-options/2027-GLS-SUV-IH-4.jpg","뒷좌석 화면"],["/content/dam/mb-nafta/us/myco/my27/gls-class/gls-suv/byo-options/2027-GLS-SUV-IH-5.jpg","실내 전경"]],"11":[["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-suv/byo-options/2027-EQS-SUV-IH-1.jpg","디스플레이"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-suv/byo-options/2027-EQS-SUV-IH-2.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-suv/byo-options/2027-EQS-SUV-IH-3.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-suv/byo-options/2027-EQS-SUV-IH-4.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-suv/byo-options/2027-EQS-SUV-IH-5.jpg","실내 조명"]],"12":[["/content/dam/mb-nafta/us/myco/my27/g-class/byo-options/2027-G-SUV-IH-1.jpg","시트 조절"],["/content/dam/mb-nafta/us/myco/my27/g-class/byo-options/2027-G-SUV-IH-2.jpg","충전 공간"],["/content/dam/mb-nafta/us/myco/my27/g-class/byo-options/2027-G-SUV-IH-3.jpg","컵홀더"],["/content/dam/mb-nafta/us/myco/my27/g-class/byo-options/2027-G-SUV-IH-4.jpg","도어 트림"],["/content/dam/mb-nafta/us/myco/my27/g-class/byo-options/2027-G-SUV-IH-5.jpg","가죽 시트"]],"13":[["/content/dam/mb-nafta/us/myco/my27/maybach/gls-maybach/byo-options/2027-MAYBACH-GLS-SUV-IH-1.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/maybach/gls-maybach/byo-options/2027-MAYBACH-GLS-SUV-IH-2.jpg","대시보드"],["/content/dam/mb-nafta/us/myco/my27/maybach/gls-maybach/byo-options/2027-MAYBACH-GLS-SUV-IH-3.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/maybach/gls-maybach/byo-options/2027-MAYBACH-GLS-SUV-IH-4.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/maybach/gls-maybach/byo-options/2027-MAYBACH-GLS-SUV-IH-5.jpg","도어 트림"]],"15":[["/content/dam/mb-nafta/us/myco/my27/cla-sedan/byo-options/2027-CLA-BEV-SEDAN-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/cla-sedan/byo-options/2027-CLA-BEV-SEDAN-IH-2.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/cla-sedan/byo-options/2027-CLA-BEV-SEDAN-IH-3.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/cla-sedan/byo-options/2027-CLA-BEV-SEDAN-IH-4.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/cla-sedan/byo-options/2027-CLA-BEV-SEDAN-IH-5.jpg","실내 상세 5"]],"16":[["/content/dam/mb-nafta/us/myco/my26/c-class/class-page/series-ncm/2026-C-SEDAN-IH-1.jpg","시트 조절"],["/content/dam/mb-nafta/us/myco/my26/c-class/class-page/series-ncm/2026-C-SEDAN-IH-2.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my26/c-class/class-page/series-ncm/2026-C-SEDAN-IH-3.jpg","파노라마 루프"],["/content/dam/mb-nafta/us/myco/my26/c-class/class-page/series-ncm/2026-C-SEDAN-IH-5.jpg","중앙 디스플레이"]],"17":[["/content/dam/mb-nafta/us/myco/my27/e-class/e-sedan/byo-options/2027-E-SEDAN-IH-1.jpg","스티어링 휠"],["/content/dam/mb-nafta/us/myco/my27/e-class/e-sedan/byo-options/2027-E-SEDAN-IH-2.jpg","대시보드"],["/content/dam/mb-nafta/us/myco/my27/e-class/e-sedan/byo-options/2027-E-SEDAN-IH-4.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/e-class/e-sedan/byo-options/2027-E-SEDAN-IH-5.jpg","뒷좌석"]],"19":[["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-sedan/byo-options/2027-EQS-SEDAN-IH-1.jpg","운전석 전경"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-sedan/byo-options/2027-EQS-SEDAN-IH-2.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-sedan/byo-options/2027-EQS-SEDAN-IH-3.jpg","가죽 시트"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-sedan/byo-options/2027-EQS-SEDAN-IH-4.jpg","센터 콘솔"],["/content/dam/mb-nafta/us/myco/my27/eqs-class/eqs-sedan/byo-options/2027-EQS-SEDAN-IH-5.jpg","뒷좌석"]],"20":[["/content/dam/mb-nafta/us/myco/my27/s-sedan/byo-options/2027-S-Sedan-IH-1.jpg","대시보드"],["/content/dam/mb-nafta/us/myco/my27/s-sedan/byo-options/2027-S-Sedan-IH-2.jpg","스피커"],["/content/dam/mb-nafta/us/myco/my27/s-sedan/byo-options/2027-S-Sedan-IH-3.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/s-sedan/byo-options/2027-S-Sedan-IH-4.jpg","앞좌석"],["/content/dam/mb-nafta/us/myco/my27/s-sedan/byo-options/2027-S-Sedan-IH-5.jpg","콕핏"]],"21":[["/content/dam/mb-nafta/us/myco/my27/s-maybach/byo-options/2027-MAYBACH-S-SEDAN-IH-1.jpg","실내 전경"],["/content/dam/mb-nafta/us/myco/my27/s-maybach/byo-options/2027-MAYBACH-S-SEDAN-IH-2.jpg","조수석 디스플레이"],["/content/dam/mb-nafta/us/myco/my27/s-maybach/byo-options/2027-MAYBACH-S-SEDAN-IH-3.jpg","뒷좌석"],["/content/dam/mb-nafta/us/myco/my27/s-maybach/byo-options/2027-MAYBACH-S-SEDAN-IH-4.jpg","송풍구"],["/content/dam/mb-nafta/us/myco/my27/s-maybach/byo-options/2027-MAYBACH-S-SEDAN-IH-5.jpg","스피커"]],"24":[["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-coupe/byo-options/2027-CLE-Coupe-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-coupe/byo-options/2027-CLE-Coupe-IH-2.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-coupe/byo-options/2027-CLE-Coupe-IH-3.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-coupe/byo-options/2027-CLE-Coupe-IH-4.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-coupe/byo-options/2027-CLE-Coupe-IH-5.jpg","실내 상세 5"]],"27":[["/content/dam/mb-nafta/us/myco/my27/amg-gt-class/amg-gt-2-dr/byo-options/2027-AMG-GT-COUPE-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/amg-gt-class/amg-gt-2-dr/byo-options/2027-AMG-GT-COUPE-IH-2.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/amg-gt-class/amg-gt-2-dr/byo-options/2027-AMG-GT-COUPE-IH-3.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/amg-gt-class/amg-gt-2-dr/byo-options/2027-AMG-GT-COUPE-IH-4.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/amg-gt-class/amg-gt-2-dr/byo-options/2027-AMG-GT-COUPE-IH-5.jpg","실내 상세 5"]],"28":[["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-cab/byo-options/2027-CLE-CAB-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-cab/byo-options/2027-CLE-CAB-IH-5.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-cab/byo-options/2027-CLE-CAB-IH-2.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-cab/byo-options/2027-CLE-CAB-IH-3.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/cle-class/cle-cab/byo-options/2027-CLE-CAB-IH-4.jpg","실내 상세 5"]],"29":[["/content/dam/mb-nafta/us/myco/my27/sl-class/byo-options/2027-AMG-SL-ROADSTER-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/sl-class/byo-options/2027-AMG-SL-ROADSTER-IH-2.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/sl-class/byo-options/2027-AMG-SL-ROADSTER-IH-3.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/sl-class/byo-options/2027-AMG-SL-ROADSTER-IH-4.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/sl-class/byo-options/2027-AMG-SL-ROADSTER-IH-5.jpg","실내 상세 5"]],"30":[["/content/dam/mb-nafta/us/myco/my27/maybach/sl-roadster-maybach/byo-options/2027-MAYBACH-SL-ROADSTER-IH-1.jpg","실내 상세 1"],["/content/dam/mb-nafta/us/myco/my27/maybach/sl-roadster-maybach/byo-options/2027-MAYBACH-SL-ROADSTER-IH-2.jpg","실내 상세 2"],["/content/dam/mb-nafta/us/myco/my27/maybach/sl-roadster-maybach/byo-options/2027-MAYBACH-SL-ROADSTER-IH-3.jpg","실내 상세 3"],["/content/dam/mb-nafta/us/myco/my27/maybach/sl-roadster-maybach/byo-options/2027-MAYBACH-SL-ROADSTER-IH-4.jpg","실내 상세 4"],["/content/dam/mb-nafta/us/myco/my27/maybach/sl-roadster-maybach/byo-options/2027-MAYBACH-SL-ROADSTER-IH-5.jpg","실내 상세 5"]]},family=[17,20,4,16,7,24,0,0,0,23,28,1,2,5,9,10,12,0,15,0,3,0,6,18,8,19,11,12,0,0,23,24,28,17,0,2,4,5,7,9,10,12,27,26,29,21,13,14,30],interiorCache={}
+function titleFor(i){
+ const key=visual()[0],titles={v:['운전석','뒷좌석'],glbev:['대시보드','실내 조명','시트','뒷좌석'],eqa:['대시보드','디스플레이','뒷좌석','조수석']}
+ return interiorCache[key]?.labels[i]||titles[key]?.[i]||(visual()[1]?['운전석 전경','앞좌석과 콘솔'][i]:null)||'실내 '+(i+1)
+}
+function loadCabin(){
+ const key=visual()[0],set=interiors[family[car]]
+ if(!set||interiorCache[key])return
+ const arr=gallery()[1],original=arr.slice(),cache=interiorCache[key]={labels:[]},loaded=[]
+ set.forEach(([path,title],i)=>{
+  const photo=new Image()
+  photo.referrerPolicy='no-referrer'
+  photo.onload=()=>{
+   if(photo.naturalWidth<450)return
+   const current=arr[frame]
+   loaded[i]=[photo.src,title]
+   const found=loaded.filter(Boolean)
+   arr.splice(original.length,Infinity,...found.map(x=>x[0]))
+   cache.labels=Array(original.length).fill('').concat(found.map(x=>x[1]))
+   if(visual()[0]===key&&mode===1&&$('#studio')){
+    frame=Math.max(0,arr.indexOf(current));draw(true)
+   }
+  }
+  photo.src='https://www.mbusa.com'+path
+ })
+}
+function resetView(){stopSpin();spinImages=null;mode=location.hash.endsWith("/interior")?1:0;frame=rotates()?(car===1?4:2):0;zoom=1;activeCar=car;warm=[]}
 function visualMarkup(c){
  if(activeCar!==car)resetView()
  return `<div id="studio" class="stage"><div class="studioTitle"><span class="en">${c.name}</span><button id="enlarge" type="button" onclick="expandView()" aria-label="사진 크게 보기"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg> 확대</button></div>
- <div id="viewport" tabindex="0" role="region" aria-label="차량 사진, 좌우 방향키로 이동"><img id="viewImg" draggable="false" alt="${c.name}" src="${c.pic}"><div class="shade"></div><span id="viewTag"></span><button class="prev" aria-label="이전 사진" onclick="shiftPhoto(-1)">‹</button><button class="next" aria-label="다음 사진" onclick="shiftPhoto(1)">›</button><div id="caption" aria-live="polite"></div></div>
+ <div id="viewport" tabindex="0" role="region" aria-label="차량 사진, 좌우 방향키로 이동"><img id="viewImg" draggable="false" alt="${c.name}" src="${c.pic}"><canvas id="orbit" hidden aria-hidden="true"></canvas><div class="shade"></div><span id="viewTag"></span><button class="prev" aria-label="이전 사진" onclick="shiftPhoto(-1)">‹</button><button class="next" aria-label="다음 사진" onclick="shiftPhoto(1)">›</button><div id="caption" aria-live="polite"></div></div>
  <div class="vTabs"><button onclick="switchView(0)">${c.i===car&&visual()[1]?'외관 360°':'외관 사진'}</button><button onclick="switchView(1)">실내 보기</button><button onclick="switchView(2)">${c.paints.length?'색상 보기':'대표 사진'}</button></div>
- <div class="vTools"><button hidden id="autoSpin" aria-pressed="false" onclick="autoSpin()">▷ 자동 회전</button><input hidden id="angle" type="range" min="0" aria-label="차량 회전 각도" oninput="stopSpin();frame=+this.value;draw()"><div id="thumbs"></div><button id="zoom" aria-label="사진 확대 배율" onclick="magnify()">1×</button></div>
+ <div class="vTools"><button hidden id="autoSpin" aria-pressed="false" onclick="autoSpin()">▷ 자동 회전</button><input hidden id="angle" type="range" min="0" aria-label="차량 회전 각도" oninput="scrub(+this.value)"><div id="thumbs"></div><button id="zoom" aria-label="사진 확대 배율" onclick="magnify()">1×</button></div>
  <small id="tip"></small></div><dialog id="lightbox" aria-label="차량 사진 확대"></dialog>`
 }
 function loadView(){
@@ -107,12 +222,32 @@ function loadView(){
  const ok=()=>{if(!box.isConnected)return;draw(true)}
  const fail=()=>{if(!box.isConnected)return;$('#tip').innerHTML='사진을 불러오지 못했습니다. <button class="link" onclick="loadView()">다시 시도</button>';$('#caption').textContent='대표 사진'}
  let drag=null
- v.onpointerdown=e=>{if(e.target.closest('button')||!gallery())return;stopSpin();drag={x:e.clientX,y:e.clientY,base:frame};v.setPointerCapture(e.pointerId)}
- v.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x
- if(zoom>1){$('#viewImg').style.transformOrigin=Math.max(0,Math.min(100,50-dx/v.clientWidth*120))+'% '+Math.max(0,Math.min(100,50-(e.clientY-drag.y)/v.clientHeight*120))+'%';return}
- if(rotates()){const n=gallery()[0].length;let next=(drag.base+Math.round(-dx/v.clientWidth*n*.85)%n+n)%n;if(next!==frame){frame=next;draw()}}}
- v.onpointerup=e=>{if(drag&&zoom===1&&!rotates()&&Math.abs(e.clientX-drag.x)>32)shiftPhoto(e.clientX<drag.x?1:-1);drag=null}
- v.onpointercancel=()=>drag=null
+ v.onpointerdown=e=>{
+  if(e.target.closest('button')||!gallery()||!e.isPrimary||e.button!==0)return
+  if(rotates()&&zoom===1){beginMotion();dragging=true}
+  drag={x:e.clientX,y:e.clientY,base:turn,time:e.timeStamp,id:e.pointerId}
+  v.setPointerCapture(e.pointerId)
+ }
+ v.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x
+  if(zoom>1){$('#viewImg').style.transformOrigin=Math.max(0,Math.min(100,50-dx/v.clientWidth*120))+'% '+Math.max(0,Math.min(100,50-(e.clientY-drag.y)/v.clientHeight*120))+'%';return}
+  if(dragging){
+   const old=goal
+   goal=drag.base-dx/v.clientWidth*warm.length*.82
+   velocity=Math.min(.042,Math.max(-.042,velocity*.52+.48*(goal-old)/Math.max(9,e.timeStamp-drag.time)))
+   drag.time=e.timeStamp;schedule()
+  }
+ }
+ v.onpointerup=v.onpointercancel=v.onlostpointercapture=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  if(dragging){
+   dragging=false
+   if(e.type!=='pointerup'||e.timeStamp-drag.time>90)velocity=0
+   goal=Math.round(goal+velocity*95);schedule()
+  }else if(zoom===1&&!rotates()&&e.type==='pointerup'&&Math.abs(e.clientX-drag.x)>32)shiftPhoto(e.clientX<drag.x?1:-1)
+  drag=null
+ }
  box.onkeydown=e=>{if(e.target.type==='range')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftPhoto(e.key==='ArrowRight'?1:-1)}}
  $('#lightbox').oncancel=e=>{e.preventDefault();expandView()}
  if(gallery()){ok();return}
@@ -131,41 +266,39 @@ function expandView(){
  draw()
 }
 function switchView(n){if(!gallery())return;stopSpin();mode=n;frame=rotates()?(car===1?4:2):0;zoom=1;draw(true)}
-function shiftPhoto(n){stopSpin();if(!gallery()||mode===2)return;zoom=1;const len=gallery()[mode].length;frame=(frame+len+n)%len;draw()}
+function shiftPhoto(n){if(rotates()){orbitStep(n);return}stopSpin();if(!gallery()||mode===2)return;zoom=1;const len=gallery()[mode].length;frame=(frame+len+n)%len;draw()}
 function magnify(){if(!gallery())return;stopSpin();zoom=zoom===1?1.5:zoom===1.5?2:1;draw()}
-function autoSpin(){
- if(spinTimer){stopSpin();return}
- if(!rotates()||!gallery())return
- zoom=1;$('#autoSpin').textContent='Ⅱ 일시 정지';$('#autoSpin').setAttribute('aria-pressed','true')
- spinTimer=setInterval(()=>{if(!$('#studio')||!rotates()){stopSpin();return}frame=(frame+1)%gallery()[0].length;draw()},9000/gallery()[0].length)
-}
 function draw(rebuild=false){
  if(!gallery()||!$('#studio'))return
  const c=cars[car],spin=rotates(),v=$('#viewport'),im=$('#viewImg'),rg=$('#angle')
  const a=mode===2?[c.paints.length?pics['x'+palette()[color][2]]:c.pic]:gallery()[mode]
  if(frame>=a.length)frame=0
+ if(mode===1)loadCabin()
+ $('#caption').setAttribute('aria-live',spin?'off':'polite')
+ v.classList.toggle('inside',mode===1);$('#thumbs').classList.toggle('cabin',mode===1)
+ im.referrerPolicy='no-referrer'
  if(im.getAttribute('src')!==a[frame])im.src=a[frame]
  im.style.transform='scale('+zoom+')';im.style.transformOrigin='50% 50%'
  im.alt=c.name+' '+['외관','실내','색상'][mode]+' '+(frame+1)
  v.classList.toggle('paint',mode===2);v.classList.toggle('zoomed',zoom>1)
  $('#zoom').textContent=zoom+'×'
  $('#viewTag').textContent=spin?'360°　EXTERIOR':mode===1?'INTERIOR':mode===0?'EXTERIOR':'COLOR'
- $('#caption').textContent=spin?String(Math.round(360*frame/a.length)).padStart(3,'0')+'°':mode===2?(c.paints.length?palette()[color][0]:'대표 사진'):(frame+1)+' / '+a.length
+ $('#caption').textContent=spin?String(Math.round(360*frame/a.length)).padStart(3,'0')+'°':mode===2?(c.paints.length?palette()[color][0]:'대표 사진'):(mode===1?titleFor(frame)+'　':'')+(frame+1)+' / '+a.length
  $('#autoSpin').hidden=rg.hidden=!spin
  rg.max=a.length-1;rg.value=frame
  $('#thumbs').hidden=spin||a.length<2
  for(const el of v.querySelectorAll('button'))el.hidden=a.length<2
  document.querySelectorAll('.vTabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===mode))
  if(rebuild){
-  $('#thumbs').innerHTML=spin||a.length<2?'':a.map((src,i)=>`<button aria-label="${i+1}번 사진" onclick="zoom=1;frame=${i};draw()"><img src="${src}" alt=""></button>`).join('')
-  if(spin)warm=a.map(src=>{let pic=new Image();pic.src=src;return pic})
+  $('#thumbs').innerHTML=spin||a.length<2?'':a.map((src,i)=>`<button aria-label="${mode===1?titleFor(i):i+1+'번 사진'}" onclick="zoom=1;frame=${i};draw()"><img referrerpolicy="no-referrer" src="${src}" alt="">${mode===1?'<span>'+titleFor(i)+'</span>':''}</button>`).join('')
+  if(spin)prepareSpin()
  }
  document.querySelectorAll('#thumbs button').forEach((el,i)=>{el.setAttribute('aria-pressed',i===frame);if(i===frame){let t=$('#thumbs');t.scrollLeft=el.offsetLeft-t.firstElementChild.offsetLeft-(t.clientWidth-el.offsetWidth)/2}})
  $('#tip').textContent=zoom>1?'사진을 드래그해 확대 위치를 조절하세요.':mode===2?(c.paints.length?'선택한 외장색의 참고 사진입니다.':'희망 색상은 견적에 기록됩니다.'):spin?'좌우로 밀어 회전하세요. 회전 사진의 색상은 고정입니다.':a.length>1?'좌우로 밀거나 아래 사진을 선택하세요.':'확대 버튼으로 사진을 크게 볼 수 있습니다.'
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpin()})
 
-function build(){stopSpin();let c=cars[car],yr=c.t[trim][0].slice(0,4);main.innerHTML=`<section class="split-build">${ey('Configure your Mercedes')}<div class="row between"><h2>내 차 만들기</h2><select aria-label="모델" onchange="location.hash='build/'+this.value+'/0'">${modelOptions(car)}</select></div><div class="split" style="align-items:start"><div>${visualMarkup(c)}<small>국내외 대표 사양 이미지입니다. 연식·트림·색상은 선택한 구성과 다를 수 있습니다.${car===7?' 실내는 A-Class 해치백 참고 사진입니다.':''} ${c.paints.length?'색상 보기에서 희망 외장을 확인하세요.':'희망 색상은 견적에 기록됩니다.'}</small><div id="quote" class="panel"></div></div><div><h3>01　연식과 트림</h3>${c.t[0][0].slice(0,4)!==c.t.at(-1)[0].slice(0,4)||c.t.some(t=>!t[0].startsWith(yr))?tabs(['MY26','MY27'],yr,'setYear'):''}${c.t.map(([n,p],i)=>!n.startsWith(yr)?"":`<button class="choice ${trim===i?'on':''}" onclick="trim=${i};build()"><span class="row between">${n}<span>${money(p)}</span></span></button>`).join('')}<hr><h3>02　${c.paints.length?"외장과 실내":"희망 외장과 실내"}</h3><div class="row">${palette().map(([x,hex],i)=>`<button class="${i===color?'on':''}" onclick="paint(${i})"><span class="dot" style="background:#${hex}"></span>${x}</button>`).join('')}</div><br><label>실내 색상<select onchange="seat=+this.value;calc()">${opt(seats,seat)}</select></label><hr><h3>03　출고 서비스 <small>가상 선택 품목</small></h3>${packs.map(([x,p],i)=>`<label class="row between"><span><input type="checkbox" ${extras.includes(i)?'checked':''} onchange="extras=this.checked?[...extras,${i}]:extras.filter(v=>v!==${i});calc()"> ${x}</span> +${money(p)}</label>`).join('')}<hr><h3>04　할부 시뮬레이션</h3><div class="fields">${[['선수금 (%)','down',[0,10,20,30,40,50,60,70,80,90,100],down],['기간 (개월)','months',[24,36,48,60,72],months],['연 금리 (%)','rate',[0,2.9,3.9,4.9,5.9,6.9,7.9],rate]].map(([n,k,a,v])=>`<label>${n}<select onchange="${k}=JSON.parse('[${a}]')[+this.value];calc()">${opt(a,a.indexOf(v))}</select></label>`).join('')}</div><small>원리금균등 · 취득세, 보험료, 수수료 제외 · 실제 금융상품과 무관한 예시</small><hr><div id="total"></div><div class="row">${btn('견적 상담','contact/quote')}<button onclick="saveLead()">가상 CRM에 저장</button><button onclick="print()">인쇄</button></div></div></div></section>`;calc();loadView()}
+function build(){stopSpin();let c=cars[car],yr=c.t[trim][0].slice(0,4);main.innerHTML=`<section class="split-build">${ey('Configure your Mercedes')}<div class="row between"><h2>내 차 만들기</h2><select aria-label="모델" onchange="location.hash='build/'+this.value+'/0'">${modelOptions(car)}</select></div><div class="split" style="align-items:start"><div>${visualMarkup(c)}<small>국내외 대표 사양 이미지입니다. ${interiors[family[car]]?'추가 실내 사진은 미국 공식 사이트의 같은 모델 계열 기준입니다. ':''} 연식·트림·색상은 선택한 구성과 다를 수 있습니다.${car===7?' 실내는 A-Class 해치백 참고 사진입니다.':''} ${c.paints.length?'색상 보기에서 희망 외장을 확인하세요.':'희망 색상은 견적에 기록됩니다.'}</small><div id="quote" class="panel"></div></div><div><h3>01　연식과 트림</h3>${c.t[0][0].slice(0,4)!==c.t.at(-1)[0].slice(0,4)||c.t.some(t=>!t[0].startsWith(yr))?tabs(['MY26','MY27'],yr,'setYear'):''}${c.t.map(([n,p],i)=>!n.startsWith(yr)?"":`<button class="choice ${trim===i?'on':''}" onclick="trim=${i};build()"><span class="row between">${n}<span>${money(p)}</span></span></button>`).join('')}<hr><h3>02　${c.paints.length?"외장과 실내":"희망 외장과 실내"}</h3><div class="row">${palette().map(([x,hex],i)=>`<button class="${i===color?'on':''}" onclick="paint(${i})"><span class="dot" style="background:#${hex}"></span>${x}</button>`).join('')}</div><br><label>실내 색상<select onchange="seat=+this.value;calc()">${opt(seats,seat)}</select></label><hr><h3>03　출고 서비스 <small>가상 선택 품목</small></h3>${packs.map(([x,p],i)=>`<label class="row between"><span><input type="checkbox" ${extras.includes(i)?'checked':''} onchange="extras=this.checked?[...extras,${i}]:extras.filter(v=>v!==${i});calc()"> ${x}</span> +${money(p)}</label>`).join('')}<hr><h3>04　할부 시뮬레이션</h3><div class="fields">${[['선수금 (%)','down',[0,10,20,30,40,50,60,70,80,90,100],down],['기간 (개월)','months',[24,36,48,60,72],months],['연 금리 (%)','rate',[0,2.9,3.9,4.9,5.9,6.9,7.9],rate]].map(([n,k,a,v])=>`<label>${n}<select onchange="${k}=JSON.parse('[${a}]')[+this.value];calc()">${opt(a,a.indexOf(v))}</select></label>`).join('')}</div><small>원리금균등 · 취득세, 보험료, 수수료 제외 · 실제 금융상품과 무관한 예시</small><hr><div id="total"></div><div class="row">${btn('견적 상담','contact/quote')}<button onclick="saveLead()">가상 CRM에 저장</button><button onclick="print()">인쇄</button></div></div></div></section>`;calc();loadView()}
 function calc(){let q=quote();$('#quote').innerHTML=`<h3>${q.name}</h3><p>${palette()[color][0]} / ${seats[seat]}</p>차량 ${money(q.base)} + 서비스 ${money(q.cost)}<hr><h2>${money(q.price)}</h2>선수금 ${num(Math.round(q.price*10000*down/100))}원<br>${months}개월 · 연 ${rate}%　월 ${num(q.monthly)}원`;$('#total').innerHTML='<h3>총 '+money(q.price)+'<br><span class="accent">월 '+num(q.monthly)+'원</span></h3>'}
 function advisor(withQ=false){return `<section class="split"><img class="portrait" src="${pics.park}" alt="박호민 이사 프로필 시안"><div>${ey('Your sales advisor')}<h2>박호민 이사</h2><h3>메르세데스-벤츠 금정전시장</h3><p>부산광역시 금정구 중앙대로 1912<br><a href="tel:01065883514">010-6588-3514</a></p>${withQ?'<div class="panel">'+quote().txt+'</div>':''}<div class="row"><a class="btn primary" href="tel:01065883514">전화 상담</a><a class="btn" href="sms:01065883514?body=${encodeURIComponent('박호민 이사님, 시승 및 상담 문의드립니다. '+(withQ?quote().txt:''))}">문자 상담</a><a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/부산광역시%20금정구%20중앙대로%201912">지도 보기 ↗</a></div></div></section>`}
 let focusTab=0
