@@ -2676,9 +2676,55 @@ async function model(urls){
  if(data.length<10000)throw Error('shape')
  return render(new Float32Array(data),views)
 }
+function software(xyz,views){
+ const ctx=canvas.getContext('2d')
+ if(!ctx)throw Error('Canvas')
+ canvas.dataset.splats=xyz.length/3
+ const bins=new Uint32Array(1024),keys=new Uint16Array(xyz.length/3),order=new Uint32Array(keys.length)
+ function draw(angle,tilt,zoom){
+  const ratio=Math.min(1.5,900/canvas.clientWidth,900/canvas.clientHeight)
+  const w=canvas.width=Math.round(canvas.clientWidth*ratio),h=canvas.height=Math.round(canvas.clientHeight*ratio)
+  if(!w||!h)return
+  const size=Math.min(w/880,h/455)*zoom,c=Math.cos(angle*rad),s=Math.sin(angle*rad),a=Math.cos(tilt*rad),b=Math.sin(tilt*rad)
+  const sh=d.querySelector('.ground')
+  sh.style.width=(410+415*Math.abs(s))*size/ratio+'px';sh.style.height=(65+95*Math.abs(c))*size/ratio+'px';sh.style.top=(h/2+107*size)/ratio+'px'
+  const f=((angle%360+360)%360)/20,l=Math.floor(f)%18,A=views[l],B=views[(l+1)%18],mix=f-Math.floor(f)
+  const out=ctx.createImageData(w,h),buf=out.data
+  bins.fill(0)
+  for(let i=0;i<keys.length;i++){
+   const j=i*3,key=512+Math.round((xyz[j+2]*c-xyz[j]*s)*a+xyz[j+1]*b)
+   keys[i]=key;bins[key]++
+  }
+  for(let i=1;i<1024;i++)bins[i]+=bins[i-1]
+  for(let i=0;i<keys.length;i++)order[--bins[keys[i]]]=i
+  function uv(v,x,y,z){
+   const k=1-(z*v.c-x*v.s)/D
+   return 4*(W*Math.floor(171+(214-y)/k)+Math.floor(448+(x*v.c+z*v.s)/k))
+  }
+  for(let i=0;i<order.length;i++){
+   const j=order[i]*3,x=xyz[j],y=xyz[j+1],z=xyz[j+2],depth=z*c-x*s
+   const inv=1-(depth*a+(y-108)*b)/D
+   const px=w/2+size*(x*c+z*s)/inv,py=h/2-size*((y-108)*a-depth*b-106*(1-inv))/inv
+   const sigma=Math.max(.63,size*1.05/inv),radius=sigma*2.3
+   if(px<-radius||py<-radius||px>w+radius||py>h+radius)continue
+   const m=uv(A,x,y,z),n=uv(B,x,y,z),aa=A.rgba,bb=B.rgba
+   const R=aa[m]*(1-mix)+bb[n]*mix,G=aa[m+1]*(1-mix)+bb[n+1]*mix,L=aa[m+2]*(1-mix)+bb[n+2]*mix
+   for(let v=Math.max(0,Math.ceil(py-radius));v<=Math.min(h-1,py+radius);v++)
+    for(let u=Math.max(0,Math.ceil(px-radius));u<=Math.min(w-1,px+radius);u++){
+     const k=4*(v*w+u),alpha=Math.exp(-((u-px)**2+(v-py)**2)/(2*sigma*sigma))
+     const rest=buf[k+3]/255*(1-alpha),total=alpha+rest
+     buf[k]=(R*alpha+buf[k]*rest)/total;buf[k+1]=(G*alpha+buf[k+1]*rest)/total
+     buf[k+2]=(L*alpha+buf[k+2]*rest)/total;buf[k+3]=total*255
+    }
+  }
+  ctx.putImageData(out,0,0)
+ }
+ draw.release=()=>{}
+ return draw
+}
 function render(xyz,views){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true})
- if(!gl)throw Error('WebGL')
+ if(!gl)return software(xyz,views)
  const prog=gl.createProgram()
  function shader(kind,src){
   const s=gl.createShader(kind);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s)
