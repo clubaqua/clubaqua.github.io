@@ -2562,12 +2562,204 @@ function visualMarkup(c){
  <div id="viewport" tabindex="0" role="region" aria-label="차량 사진, 좌우 방향키로 이동"><img id="viewImg" draggable="false" alt="${c.name}" src="${c.pic}"><canvas id="orbit" hidden aria-hidden="true"></canvas><div class="shade"></div><span id="viewTag"></span><button class="prev" aria-label="이전 사진" onclick="shiftPhoto(-1)">‹</button><button class="next" aria-label="다음 사진" onclick="shiftPhoto(1)">›</button><div id="caption" aria-live="polite"></div></div>
  <div class="vTabs"><button onclick="switchView(0)">${c.i===car&&visual()[1]?'외관 360°':'외관 사진'}</button><button onclick="switchView(1)">실내 보기</button><button onclick="switchView(2)">${c.paints.length?'선택 색상':'희망 색상'}</button></div>
  <div class="vTools"><button hidden id="autoSpin" aria-pressed="false" onclick="autoSpin()">▷ 자동 회전</button><input hidden id="angle" type="range" min="0" aria-label="차량 회전 각도" oninput="scrub(+this.value)"><div id="thumbs"></div><button id="zoom" aria-label="사진 확대 배율" onclick="magnify()">1×</button></div>
- <button hidden id="paintSpin" onclick="colorSpin()"></button><small id="tip"></small></div><dialog id="lightbox" aria-label="차량 사진 확대"></dialog>`
+ ${car===0?'<button type="button" id="mbDepth" disabled onclick="openDepth()" style="display:block;margin:14px auto 4px;background:#102234;color:#fff;border:0;border-radius:24px;padding:10px 24px;font-size:15px">3D 스튜디오　↗</button>':""}<button hidden id="paintSpin" onclick="colorSpin()"></button><small id="tip"></small></div><dialog id="lightbox" aria-label="차량 사진 확대"></dialog>`
+}
+function openDepth(){
+ const b=document.getElementById('mbDepth')
+ if(!b||b.disabled||document.getElementById('mbRoom'))return
+ stopSpin()
+;// E-Class: multi-view silhouette carving + view-dependent isotropic Gaussian splats.
+(()=>{
+const launch=document.querySelector('#mbDepth')
+if(!launch||document.getElementById("mbRoom"))return
+const d=document.createElement('dialog')
+d.id='mbRoom'
+d.setAttribute('aria-label','E-Class 3D 스튜디오')
+d.innerHTML=`<style>
+#mbRoom{padding:0;border:none;width:min(1100px,96vw);height:min(800px,94dvh);max-width:none;max-height:none;background:#e7eaee;color:#17212b;overflow:hidden;border-radius:12px}
+#mbRoom::backdrop{background:#000c}
+#mbRoom[open]{display:flex;flex-direction:column}
+#mbRoom header,#mbRoom footer{position:static;width:100%;margin:0;display:flex;align-items:center;justify-content:space-between;padding:14px 4%;gap:8px;background:#12171e;color:white;flex-wrap:wrap}
+#mbRoom strong{font:26px Georgia,serif;letter-spacing:0}
+#mbRoom button{background:none;color:inherit;border:1px solid #ffffff50;border-radius:24px;min-width:40px;min-height:40px;padding:6px 13px;font-size:14px}
+#mbRoom button:hover,#mbRoom button:focus-visible{background:#30495f}
+#mbRoom .glass{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 36%,white 9%,#e0e5ea 67%,#b8c1ca);overflow:hidden}
+#mbRoom canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#mbRoom canvas:active{cursor:grabbing}
+#mbRoom .hint{position:absolute;top:5%;left:4%;font-size:14px;color:#394958;pointer-events:none}
+#mbRoom .read{position:absolute;bottom:4%;left:4%;font:14px monospace;pointer-events:none}
+#mbRoom footer{padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+#mbRoom footer div{display:flex;gap:6px;flex-wrap:wrap}
+#mbRoom small{display:block;color:#cad1da;font-size:13px;width:100%}
+@media(max-height:480px){#mbRoom header,#mbRoom footer{padding:4px 3%}#mbRoom small,#mbRoom .hint{display:none}}
+</style>
+<header><strong>E-Class　<span style="font:13px sans-serif;color:#a6d9fd;letter-spacing:2px">3D STUDIO</span></strong><button aria-label="3D 닫기">닫기　×</button></header>
+<div class="glass"><div class="ground" style="position:absolute;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#10141999 10%,#23282e55 48%,transparent 70%)"></div><canvas tabindex="0" aria-label="차량 회전 및 높이 조절, 방향키 사용"></canvas><div class="hint" role="status">18개 시점으로 입체 형상을 구성하고 있습니다…</div><div class="read"></div></div>
+<footer><div><button>정면</button><button>측면</button><button>후면</button></div><div><button aria-label="축소">−</button><button aria-label="확대">＋</button><button>초기화</button></div><small>외관 18장 기반의 입체 추정 모델입니다. 대표 색상으로 표시되며 세부 사양은 외관 사진에서 확인하세요.</small></footer>`
+document.body.append(d)
+const canvas=d.querySelector('canvas'),hint=d.querySelector('.hint'),read=d.querySelector('.read')
+let yaw=40,pitch=0,scale=1,paint,raf,disposed=false
+const buttons=d.querySelectorAll('button')
+buttons[0].onclick=()=>d.close()
+const clamp=(a,l,h)=>Math.max(l,Math.min(a,h))
+function update(){
+ if(raf||!paint||disposed)return
+ raf=requestAnimationFrame(()=>{raf=0;if(disposed)return
+  paint(yaw,pitch,scale)
+  read.textContent=String((Math.round(yaw)%360+360)%360).padStart(3,'0')+'°　/　'+scale.toFixed(1)+'×'
+ })
+}
+function reset(angle){yaw=angle;pitch=0;scale=1;update()}
+function zoom(delta){scale=clamp(scale+delta,.8,2.3);update()}
+;[0,90,180].forEach((a,i)=>buttons[i+1].onclick=()=>reset(a))
+buttons[4].onclick=()=>zoom(-.2);buttons[5].onclick=()=>zoom(.2);buttons[6].onclick=()=>reset(40)
+let points=new Map(),dist=()=>Math.hypot(...['clientX','clientY'].map(k=>[...points.values()][0][k]-[...points.values()][1][k]))
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e)}
+canvas.onpointermove=e=>{
+ const old=points.get(e.pointerId);if(!old)return
+ const before=points.size===2?dist():0;points.set(e.pointerId,e)
+ if(before)zoom((dist()-before)/260)
+ else {yaw+=(e.clientX-old.clientX)*230/canvas.clientWidth;pitch=clamp(pitch+(e.clientY-old.clientY)*.09,-4,9);update()}
+}
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>points.delete(e.pointerId)
+canvas.onwheel=e=>{e.preventDefault();zoom(-Math.sign(e.deltaY)*.1)}
+canvas.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault()
+ yaw+=e.key==='ArrowRight'?5:e.key==='ArrowLeft'?-5:0
+ pitch=clamp(pitch+(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0),-4,9);update()}
+const observer=new ResizeObserver(update);observer.observe(canvas)
+const changed=()=>d.close()
+window.addEventListener('hashchange',changed)
+d.onclose=()=>{disposed=true;observer.disconnect();cancelAnimationFrame(raf);window.removeEventListener('hashchange',changed);d.remove();paint?.release();launch.focus({preventScroll:true})}
+d.showModal()
+const W=896,H=504,D=1590,rad=Math.PI/180
+async function model(urls){
+ const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H
+ const ctx=tmp.getContext('2d',{willReadFrequently:true}),views=[]
+ for(let i=0;i<18;i++){
+  if(disposed)return
+  const pic=new Image();pic.src=urls[i];await pic.decode()
+  ctx.drawImage(pic,0,0,W,H)
+  const rgba=ctx.getImageData(0,0,W,H).data,top=new Int16Array(W).fill(H),bot=new Int16Array(W)
+  for(let y=130;y<455;y++)for(let x=45;x<851;x++){
+   const k=(W*y+x)*4
+   if(rgba[k+1]<(y>357?78:156)){
+    if(y<top[x])top[x]=y
+    bot[x]=y
+   }
+  }
+  views.push({c:Math.cos(i*20*rad),s:Math.sin(i*20*rad),top,bot,rgba})
+ }
+ const step=2,nx=147,ny=114,nz=353,plane=nx*ny,inside=new Uint8Array(plane*nz)
+ const data=[]
+ for(let k=1;k<nz-1;k++){
+  if(k%48===0){await new Promise(r=>setTimeout(r,0));if(disposed)return}
+  const z=step*(k-176)
+  for(let i=1;i<nx-1;i++){
+   const x=step*(i-73)
+   const dz=Math.min(Math.abs(z-203),Math.abs(z+198))
+   const tyre=dz<49&&Math.abs(Math.abs(x)-105)<20
+   let lo=tyre?Math.max(0,46-Math.sqrt(49*49-dz*dz)):Math.max(20,(Math.abs(z)-240)*.31),hi=212
+   for(const v of views){
+    const inv=1-(z*v.c-x*v.s)/D,u=Math.round(448+(x*v.c+z*v.s)/inv)
+    lo=Math.max(lo,214-(v.bot[u]-171)*inv-2)
+    hi=Math.min(hi,214-(v.top[u]-171)*inv+2)
+    if(lo>hi)break
+   }
+   for(let j=Math.ceil(lo/step)+1;j<=Math.floor(hi/step)+1;j++)inside[k*plane+j*nx+i]=1
+  }
+ }
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
+  const t=k*plane+j*nx+i
+  if(inside[t]&&!(inside[t+1]&&inside[t-1]&&inside[t+plane]&&inside[t-plane]&&inside[t+nx]&&inside[t-nx]))
+   data.push((i-73)*step,(j-1)*step,(k-176)*step)
+ }
+ if(data.length<10000)throw Error('shape')
+ return render(new Float32Array(data),views)
+}
+function render(xyz,views){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true})
+ if(!gl)throw Error('WebGL')
+ const prog=gl.createProgram()
+ function shader(kind,src){
+  const s=gl.createShader(kind);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(prog,s)
+ }
+ shader(gl.VERTEX_SHADER,`precision highp float;
+ layout(location=0) in vec3 p;
+ uniform vec4 cs;
+ uniform vec3 viewport;
+ uniform float mixv;
+ uniform vec4 angles;
+ uniform highp sampler2DArray images;
+ uniform vec2 layers;
+ out vec3 rgb;
+ vec3 sampleAt(vec2 a,float layer){
+  float d=1.-dot(p.zx,vec2(a.x,-a.y))/1590.;
+  vec2 uv=(vec2(448.,171.)+vec2(dot(p.xz,a),214.-p.y)/d)/vec2(896.,504.);
+  return textureLod(images,vec3(uv,layer),0.).rgb;
+ }
+ void main(){
+  float z=dot(p.zx,vec2(cs.x,-cs.y)),h=p.y-108.;
+  float d=1.-(z*cs.z+h*cs.w)/1590.;
+  vec2 xy=vec2(dot(p.xz,cs.xy),h*cs.z-z*cs.w-106.*(1.-d))/d;
+  gl_Position=vec4(xy*viewport.xy,0.,1.);
+  gl_PointSize=clamp(6.65*viewport.z/d,3.5,32.);
+  rgb=mix(sampleAt(angles.xy,layers.x),sampleAt(angles.zw,layers.y),mixv);
+ }`)
+ shader(gl.FRAGMENT_SHADER,`precision highp float;
+ in vec3 rgb; out vec4 color;
+ void main(){vec2 q=gl_PointCoord-.5;float a=.98*exp(-18.*dot(q,q));if(a<.012)discard;color=vec4(rgb*a,a);}`)
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
+ gl.useProgram(prog)
+ gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture())
+ gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,W,H,18)
+ views.forEach((v,i)=>{gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,W,H,1,gl.RGBA,gl.UNSIGNED_BYTE,v.rgba);delete v.rgba})
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,gl.LINEAR)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,xyz,gl.STATIC_DRAW)
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ const count=xyz.length/3,order=new Uint32Array(count),keys=new Uint16Array(count),bins=new Uint32Array(1024)
+ const u=k=>gl.getUniformLocation(prog,k)
+ canvas.dataset.splats=count
+ function draw(angle,tilt,zoom){
+  const ratio=Math.min(2,devicePixelRatio,1920/Math.max(canvas.clientWidth,canvas.clientHeight))
+  const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+  if(!w||!h)return
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT)
+  const size=Math.min(w/880,h/455)*zoom
+  const t=angle*rad,c=Math.cos(t),s=Math.sin(t),a=Math.cos(tilt*rad),b=Math.sin(tilt*rad)
+  const shadow=d.querySelector('.ground')
+  shadow.style.width=(410+415*Math.abs(s))*size/ratio+'px'
+  shadow.style.height=(65+95*Math.abs(c))*size/ratio+'px'
+  shadow.style.top=(h/2+107*size)/ratio+'px'
+  bins.fill(0)
+  for(let i=0;i<count;i++){let j=i*3;const key=512+Math.round((xyz[j+2]*c-xyz[j]*s)*a+xyz[j+1]*b);keys[i]=key;bins[key]++}
+  for(let i=1;i<1024;i++)bins[i]+=bins[i-1]
+  for(let i=0;i<count;i++)order[--bins[keys[i]]]=i
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,order,gl.DYNAMIC_DRAW)
+  const f=((angle%360+360)%360)/20,l=Math.floor(f)%18,r=(l+1)%18
+  gl.uniform4f(u('cs'),c,s,a,b);gl.uniform3f(u('viewport'),2*size/w,2*size/h,size)
+  gl.uniform4f(u('angles'),views[l].c,views[l].s,views[r].c,views[r].s)
+  gl.uniform2f(u('layers'),l,r);gl.uniform1f(u('mixv'),f-Math.floor(f))
+  gl.drawElements(gl.POINTS,count,gl.UNSIGNED_INT,0)
+ }
+ draw.release=()=>gl.getExtension('WEBGL_lose_context')?.loseContext()
+ return draw
+}
+model(window.mbVisual.e350w4[0]).then(fn=>{
+ if(disposed)return
+ paint=fn;hint.textContent='좌우로 회전 · 위아래로 시점 조절 · 두 손가락으로 확대';update()
+}).catch(e=>{hint.textContent='3D를 표시할 수 없습니다. 닫은 뒤 외관 360°를 이용해 주세요.';console.warn(e)})
+})()
+
 }
 function loadView(){
  const key=visual()[0],box=$('#studio'),v=$('#viewport')
  if(!v)return
- const ok=()=>{if(!box.isConnected)return;draw(true)}
+ const ok=()=>{if(!box.isConnected)return;draw(true);const depth=box.querySelector("#mbDepth");if(depth)depth.disabled=false}
  const fail=()=>{if(!box.isConnected)return;$('#tip').innerHTML='사진을 불러오지 못했습니다. <button class="link" onclick="loadView()">다시 시도</button>';$('#caption').textContent='대표 사진'}
  let drag=null
  v.onpointerdown=e=>{
