@@ -8,7 +8,7 @@ a,button{color:inherit;text-decoration:none;cursor:pointer}button,input,select,t
 @media print{header,footer,button,.btn,.tabs{display:none!important}body.dark{color-scheme:light;--bg:white;--fg:black;--mut:#444;--tile:#eee;--blue:black}section{padding:0}.table{overflow:visible;font-size:12px}.stage{max-width:320px}*{break-inside:avoid-page}body,section,main{break-inside:auto}}
 #models .filters{margin:22px 0;border-bottom:1px solid var(--line)}.card img,.vehicle{aspect-ratio:2;object-fit:contain}.card img{background:radial-gradient(ellipse at center,#fff,#edf0f2);border-radius:4px;padding:3%}.card h3{font-size:28px}.card{min-width:0}.card .row{gap:6px}.card small{overflow-wrap:anywhere}.dark .card img{background:radial-gradient(ellipse at center,#dce1e6,#a9b0b6)}.stage .vehicle{max-width:575px}.stage{text-align:center}.stage h2{margin:0}.choice{overflow-wrap:anywhere}.choice span span{white-space:nowrap}#models input{width:min(100%,320px)}@media(min-width:941px){section.split-build>.split>div:first-child{position:sticky;top:8px}}@media(max-width:700px){#models .tabs button{font-size:13px;padding:9px}.card{padding:16px}.card img{margin:8px auto 12px}.card p{margin-bottom:6px}.choice{font-size:14px;padding:12px}.stage{padding:14px}.stage .vehicle{margin:6px auto}}
 .family{margin:34px 0 55px}.family>h3{font-size:26px}.family .grid{margin-top:16px}#models>.row h2{margin-right:auto!important}#models select{font-size:14px}#models .tabs{gap:0}@media(max-width:700px){#models>.row h2{width:100%}#models>.row input{flex:1}#models .filters .tabs{display:grid;grid-template-columns:repeat(3,1fr)}#models .filters button{padding:11px 0}.family>h3{font-size:22px}.family{margin:25px 0 40px}}
-</style>
+.family .more{display:block;margin:0 auto;width:min(100%,340px);font-weight:500;padding:13px;overflow-anchor:none}.family .more:hover{background:var(--tile)}#matches{overflow-anchor:none}</style>
 <body><header><a class="brand" href="#home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="4"/><path fill="currentColor" d="M50 3L56 46 91 74 50 57 9 74 44 46Z"/></svg>Mercedes-Benz</a><nav></nav><button class="mode" onclick="theme(!document.body.classList.contains('dark'))"></button></header>
 <main></main><footer><div class="row between"><strong>메르세데스-벤츠 금정전시장　 박호민 이사</strong><a href="#crm">영업 CRM · 데모 ↗</a></div><p>부산광역시 금정구 중앙대로 1912　 <a href="tel:01065883514">010-6588-3514</a></p>비공식 시연용 · 차량 이미지 및 사양은 국내 판매 모델과 다를 수 있습니다. 가격·옵션·금융 조건은 상담 시뮬레이션용이며 실제 견적은 전시장에서 확인해 주세요.<br><a href="https://www.mercedes-benz.co.kr/">Mercedes-Benz Korea ↗</a>　<a href="https://www.mbusa.com/en/all-vehicles">Mercedes-Benz USA ↗</a>　<a href="https://auto.danawa.com/auto/?Work=brand&Brand=349">다나와 자동차 ↗</a>　<a href="https://kim-benz.github.io/main/pdf/price_list.pdf">국내 가격표 ↗</a><br>2026.12.10 가격표의 2026·2027년형 기준 · 실제 주문 가능 여부 및 재고는 별도 확인이 필요합니다.</footer>
 <script>
@@ -33,17 +33,31 @@ let filter='전체',answers=[10000,'전체','가족','균형'],step=0,car=0,trim
 const types=[...categories,...bodies],btn=(text,url,cl='primary')=>`<a class="btn ${cl}" href="#${url}">${text}</a>`,ey=t=>'<span class="ey">'+t+'</span>',tabs=(a,v,fn)=>'<div class="tabs">'+a.map((x,i)=>`<button onclick="${fn}(${i})" class="${x===v?'on':''}">${x}</button>`).join('')+'</div>'
 function card(c,k=0,reason=''){return `<a class="card" href="#build/${c.i}/${k}"><div class="row between"><h3 class="en">${c.name}</h3><small>${c.ev?"전기 · ":""}${c.type}　↗</small></div><img alt="${c.name}" src="${c.pic}"><p>${reason||c.line}</p><small>${c.t[k][0]}</small><div class="row between"><strong>${money(c.t[k][1])}${reason?'':'부터'}</strong><span class="accent">내 차 만들기 ›</span></div></a>`}
 function catalog(){return `<div class="row between"><h2 class="en" style="margin:0">Our Models</h2><select aria-label="차체 선택" onchange="bodyFilter=this.value;refresh()"><option value="전체">모든 차체</option>${bodies.map(b=>`<option ${b===bodyFilter?'selected':''}>${b}</option>`).join('')}</select><input type="search" aria-label="차량 검색" placeholder="모델·트림 검색  예) G63" value="${esc(query)}" oninput="query=this.value;refresh()"></div><div class="filters">${tabs(categories,filter,'filterBy')}</div><div id="matches">${found()}</div>`}
+const pageSize=6,expanded=new Map()
+function matchingCards(name,list){
+return list.filter(c=>matches(c,bodyFilter)).map(c=>{let k=c.t.findIndex(t=>normalize(name+' '+c.name+' '+t[0]).includes(normalize(query)));return k<0?'':card(c,k)}).filter(Boolean)
+}
+function moreLabel(shown,total){return '더보기　＋'+Math.min(pageSize,total-shown)+'　·　'+shown+' / '+total}
+function showMore(button,index){
+ const [name,list]=groups[index], cards=matchingCards(name,list),grid=button.previousElementSibling
+ const start=grid.children.length,end=Math.min(start+pageSize,cards.length)
+ grid.insertAdjacentHTML('beforeend',cards.slice(start,end).join(''))
+ expanded.set(name,end)
+ if(end===cards.length)button.remove()
+ else button.textContent=moreLabel(end,cards.length)
+ grid.children[start]?.focus({preventScroll:true})
+}
 function found(){
 let total=0
-const html=groups.map(([name,list])=>{
+const html=groups.map(([name,list],index)=>{
 if(filter!=='전체'&&filter!==name)return ''
-let cards=list.filter(c=>matches(c,bodyFilter)).map(c=>{let k=c.t.findIndex(t=>normalize(name+' '+c.name+' '+t[0]).includes(normalize(query)));return k<0?'':card(c,k)}).filter(Boolean)
+const cards=matchingCards(name,list),shown=Math.min(expanded.get(name)||pageSize,cards.length)
 total+=cards.length
-return cards.length?`<div class="family"><h3>${name}　<small>${cards.length}개 모델</small></h3><div class="grid">${cards.join('')}</div></div>`:''
+return cards.length?`<div class="family"><h3>${name}　<small>${cards.length}개 모델</small></h3><div class="grid" id="family-${index}">${cards.slice(0,shown).join('')}</div>${shown<cards.length?`<button class="more" aria-controls="family-${index}" aria-label="${name} 더보기" onclick="showMore(this,${index})">${moreLabel(shown,cards.length)}</button>`:''}</div>`:''
 }).join('')
 return `<div class="row between"><b>${total}개 모델</b><small>MY26 · MY27　/　개별소비세 5% 기준</small></div>`+(html||'<p>조건에 맞는 모델이 없습니다. <button class="link" onclick="filterBy(0)">전체 보기</button></p>')}
-function refresh(){$('#matches').innerHTML=found()}
-function filterBy(i){filter=categories[i];query='';bodyFilter='전체';$('#models').innerHTML=catalog()}
+function refresh(){expanded.clear();$('#matches').innerHTML=found()}
+function filterBy(i){expanded.clear();filter=categories[i];query='';bodyFilter='전체';$('#models').innerHTML=catalog()}
 function home(){main.innerHTML=`<div class="hero"><div>${ey('Busan　 /　 Geumjeong Showroom')}<h1 class="en">The S-Class</h1><p>메르세데스-벤츠 금정전시장　|　박호민 이사</p><div class="row">${btn('나에게 맞는 차량 찾기　→','find')}${btn('S-Class 만들기','build/1/12','')}</div></div><img src="${pics.main}" alt="S-Class"></div><section id="models">${catalog()}</section><section class="split"><img class="picture" src="${pics.cabin}" alt="S-Class 실내"><div>${ey('Approach Book　 /　 01')}<h2>운전석과 뒷좌석에서<br>살펴보는 대형 세단</h2><p>S-Class · BMW 7시리즈 · Audi A8 · Genesis G90</p>${btn('네 모델 제원 비교하기　→','book')}</div></section>${advisor()}`}
 const questions=[['차량 구매 예산은 얼마인가요?','차량 가격 기준으로 선택해 주세요. 세금과 보험료는 제외됩니다.',[]],['원하는 차체나 라인업을 선택하세요.','선택한 분류와 예산 안에서 추천합니다.',types],['가장 많이 이용할 상황은요?','주로 누구와 어디로 이동하는지 떠올려 보세요.',['일상','가족','장거리','의전','레저','운전']],['어떤 구성을 원하시나요?','예산 안에서 트림을 고르는 기준입니다.',['실속','균형','상위 트림']]]
 function quiz(){if(step===4)return results();let [q,sub,a]=questions[step];main.innerHTML=`<section class="small">${ey('Find your Mercedes　 /　 0'+(step+1)+' of 04')}<div class="bar" style="width:${(step+1)*25}%"></div><h2>${q}</h2><p class="muted">${sub}</p>${step?a.map((v,i)=>`<button class="choice ${v===answers[step]?'on':''}" onclick="answers[step]=questions[step][2][${i}];quiz()">${v}　<small>${step===2?['출퇴근과 시내 주행','아이와 함께하는 이동','고속도로 위주의 이동','뒷좌석 위주의 업무 이동','캠핑과 짐이 많은 여행','주행 자체를 즐기는 여행'][i]:step===3?['가장 낮은 가격','예산의 90%에 가까운 트림','한도 내 최고가 트림'][i]:''}</small></button>`).join(''):`<div class="panel"><h2 id="amount">${money(answers[0])}</h2><input style="width:100%" aria-label="예산" type="range" min="4800" max="50000" step="100" value="${answers[0]}" oninput="answers[0]=+this.value;$('#amount').textContent=money(+this.value)"><div class="row between"><small>4,800만 원</small><small>5억 원</small></div></div><div class="row">${[5000,7000,10000,15000,20000,30000,40000,50000].map(v=>`<button onclick="answers[0]=${v};quiz()">${money(v)}</button>`).join('')}</div>`}<hr><div class="row between">${step?'<button onclick="step--;quiz()">← 이전</button>':btn('홈','home','')}<button class="primary" onclick="step++;quiz()">${step===3?'추천 결과 보기':'다음 질문'}　→</button></div></section>`}
