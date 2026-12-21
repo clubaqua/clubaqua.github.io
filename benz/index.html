@@ -35,11 +35,12 @@ function card(c,k=0,reason=''){return `<a class="card" href="#build/${c.i}/${k}"
 function catalog(){return `<div class="row between"><h2 class="en" style="margin:0">Our Models</h2><select aria-label="차체 선택" onchange="bodyFilter=this.value;refresh()"><option value="전체">모든 차체</option>${bodies.map(b=>`<option ${b===bodyFilter?'selected':''}>${b}</option>`).join('')}</select><input type="search" aria-label="차량 검색" placeholder="모델·트림 검색  예) G63" value="${esc(query)}" oninput="query=this.value;refresh()"></div><div class="filters">${tabs(categories,filter,'filterBy')}</div><div id="matches">${found()}</div>`}
 const pageSize=6,expanded=new Map()
 function matchingCards(name,list){
-return list.filter(c=>matches(c,bodyFilter)).map(c=>{let k=c.t.findIndex(t=>normalize(name+' '+c.name+' '+t[0]).includes(normalize(query)));return k<0?'':card(c,k)}).filter(Boolean)
+return list.filter(c=>matches(c,bodyFilter)).map(c=>{let k=c.t.findIndex(t=>normalize(c.group+' '+c.name+' '+t[0]).includes(normalize(query)));return k<0?'':card(c,k)}).filter(Boolean)
 }
 function moreLabel(shown,total){return '더보기　＋'+Math.min(pageSize,total-shown)+'　·　'+shown+' / '+total}
+function visibleGroups(){return filter==='전체'?[['전체',groups.flatMap(g=>g[1])]]:groups}
 function showMore(button,index){
- const [name,list]=groups[index], cards=matchingCards(name,list),grid=button.previousElementSibling
+ const [name,list]=visibleGroups()[index], cards=matchingCards(name,list),grid=button.previousElementSibling
  const start=grid.children.length,end=Math.min(start+pageSize,cards.length)
  grid.insertAdjacentHTML('beforeend',cards.slice(start,end).join(''))
  expanded.set(name,end)
@@ -49,11 +50,11 @@ function showMore(button,index){
 }
 function found(){
 let total=0
-const html=groups.map(([name,list],index)=>{
+const html=visibleGroups().map(([name,list],index)=>{
 if(filter!=='전체'&&filter!==name)return ''
 const cards=matchingCards(name,list),shown=Math.min(expanded.get(name)||pageSize,cards.length)
 total+=cards.length
-return cards.length?`<div class="family"><h3>${name}　<small>${cards.length}개 모델</small></h3><div class="grid" id="family-${index}">${cards.slice(0,shown).join('')}</div>${shown<cards.length?`<button class="more" aria-controls="family-${index}" aria-label="${name} 더보기" onclick="showMore(this,${index})">${moreLabel(shown,cards.length)}</button>`:''}</div>`:''
+return cards.length?`<div class="family"><div class="grid" id="family-${index}">${cards.slice(0,shown).join('')}</div>${shown<cards.length?`<button class="more" aria-controls="family-${index}" aria-label="${name} 더보기" onclick="showMore(this,${index})">${moreLabel(shown,cards.length)}</button>`:''}</div>`:''
 }).join('')
 return `<div class="row between"><b>${total}개 모델</b><small>MY26 · MY27　/　개별소비세 5% 기준</small></div>`+(html||'<p>조건에 맞는 모델이 없습니다. <button class="link" onclick="filterBy(0)">전체 보기</button></p>')}
 function refresh(){expanded.clear();$('#matches').innerHTML=found()}
